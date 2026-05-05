@@ -1,0 +1,11 @@
+{% extends 'core/base.html' %}
+{% block title %}{% if object %}Modifier{% else %}Ajouter{% endif %} {{ view.model|lower }}{% endblock %}
+{% block content %}
+<h2>{% if object %}Modifier{% else %}Ajouter{% endif %} {{ view.model|lower }}</h2>
+<form method="post" {% if form.is_multipart %}enctype="multipart/form-data"{% endif %}>
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit" class="btn btn-primary">Enregistrer</button>
+    <a href="javascript:history.back()" class="btn btn-secondary">Annuler</a>
+</form>
+{% endblock %}

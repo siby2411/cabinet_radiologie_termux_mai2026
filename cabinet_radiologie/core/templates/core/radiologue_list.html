@@ -1,0 +1,34 @@
+{% extends 'core/base.html' %}
+{% block title %}Radiologues{% endblock %}
+{% block content %}
+<h2>Liste des radiologues</h2>
+<a href="{% url 'core:radiologue_create' %}" class="btn btn-primary mb-3">Ajouter un radiologue</a>
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Code</th>
+            <th>Nom</th>
+            <th>Prénom</th>
+            <th>Téléphone</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for radiologue in radiologues %}
+        <tr>
+            <td>{{ radiologue.code_radiologue }}</td>
+            <td>{{ radiologue.user.last_name }}</td>
+            <td>{{ radiologue.user.first_name }}</td>
+            <td>{{ radiologue.user.phone }}</td>
+            <td>
+                <a href="{% url 'core:radiologue_detail' radiologue.pk %}" class="btn btn-sm btn-info">Détail</a>
+                <a href="{% url 'core:radiologue_update' radiologue.pk %}" class="btn btn-sm btn-warning">Modifier</a>
+                <a href="{% url 'core:radiologue_delete' radiologue.pk %}" class="btn btn-sm btn-danger">Supprimer</a>
+            </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5">Aucun radiologue</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

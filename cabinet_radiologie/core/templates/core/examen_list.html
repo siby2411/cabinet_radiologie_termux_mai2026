@@ -1,0 +1,34 @@
+{% extends 'core/base.html' %}
+{% block title %}Examens{% endblock %}
+{% block content %}
+<h2>Liste des examens</h2>
+<a href="{% url 'core:examen_create' %}" class="btn btn-primary mb-3">Ajouter un examen</a>
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Code</th>
+            <th>Nom</th>
+            <th>Prénom</th>
+            <th>Téléphone</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for examen in examens %}
+        <tr>
+            <td>{{ examen.code_examen }}</td>
+            <td>{{ examen.user.last_name }}</td>
+            <td>{{ examen.user.first_name }}</td>
+            <td>{{ examen.user.phone }}</td>
+            <td>
+                <a href="{% url 'core:examen_detail' examen.pk %}" class="btn btn-sm btn-info">Détail</a>
+                <a href="{% url 'core:examen_update' examen.pk %}" class="btn btn-sm btn-warning">Modifier</a>
+                <a href="{% url 'core:examen_delete' examen.pk %}" class="btn btn-sm btn-danger">Supprimer</a>
+            </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5">Aucun examen</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

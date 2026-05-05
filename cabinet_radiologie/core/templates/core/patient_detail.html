@@ -1,0 +1,26 @@
+{% extends 'core/base.html' %}
+{% block title %}Détail patient{% endblock %}
+{% block content %}
+<div class="card">
+    <div class="card-header bg-primary text-white">
+        <h3>{{ patient.user.get_full_name }}</h3>
+    </div>
+    <div class="card-body">
+        <p><strong>Code patient:</strong> {{ patient.code_patient }}</p>
+        <p><strong>Date de naissance:</strong> {{ patient.date_naissance }}</p>
+        <p><strong>Téléphone:</strong> {{ patient.user.phone }}</p>
+        <p><strong>Email:</strong> {{ patient.user.email }}</p>
+        <p><strong>Adresse:</strong> {{ patient.user.adresse|default:"-" }}</p>
+        <p><strong>Groupe sanguin:</strong> {{ patient.groupe_sanguin|default:"-" }}</p>
+        <p><strong>Allergies:</strong> {{ patient.allergies|default:"Aucune" }}</p>
+        <p><strong>Antécédents:</strong> {{ patient.antecedent_medicaux|default:"Aucun" }}</p>
+        <p><strong>Médecin traitant:</strong> {{ patient.medecin_traitant|default:"-" }}</p>
+        <p><strong>Assurance:</strong> {{ patient.assurance|default:"-" }}</p>
+        <p><strong>N° Sécurité sociale:</strong> {{ patient.numero_secu|default:"-" }}</p>
+    </div>
+    <div class="card-footer">
+        <a href="{% url 'core:patient_list' %}" class="btn btn-secondary">Retour</a>
+        <a href="{% url 'core:patient_update' patient.pk %}" class="btn btn-warning">Modifier</a>
+    </div>
+</div>
+{% endblock %}

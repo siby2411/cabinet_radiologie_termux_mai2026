@@ -1,0 +1,21 @@
+{% extends 'core/base.html' %}
+{% block title %}Détail manipulateur{% endblock %}
+{% block content %}
+<div class="card">
+    <div class="card-header bg-success text-white">
+        <h3>{{ manipulateur.user.get_full_name }}</h3>
+    </div>
+    <div class="card-body">
+        <p><strong>Matricule:</strong> {{ manipulateur.user.matricule }}</p>
+        <p><strong>Qualification:</strong> {{ manipulateur.qualification }}</p>
+        <p><strong>Numéro de licence:</strong> {{ manipulateur.numero_licence }}</p>
+        <p><strong>Téléphone:</strong> {{ manipulateur.user.phone }}</p>
+        <p><strong>Email:</strong> {{ manipulateur.user.email }}</p>
+        <p><strong>Statut:</strong> {% if manipulateur.actif %}Actif{% else %}Inactif{% endif %}</p>
+    </div>
+    <div class="card-footer">
+        <a href="{% url 'core:manipulateur_list' %}" class="btn btn-secondary">Retour</a>
+        <a href="{% url 'core:manipulateur_update' manipulateur.pk %}" class="btn btn-warning">Modifier</a>
+    </div>
+</div>
+{% endblock %}

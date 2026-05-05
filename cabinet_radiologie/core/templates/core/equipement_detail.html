@@ -1,0 +1,28 @@
+{% extends 'core/base.html' %}
+{% block title %}Détail équipement{% endblock %}
+{% block content %}
+<div class="card">
+    <div class="card-header bg-warning text-white">
+        <h3>{{ equipement.nom }}</h3>
+    </div>
+    <div class="card-body">
+        <p><strong>Type:</strong> {{ equipement.get_type_display }}</p>
+        <p><strong>Marque:</strong> {{ equipement.marque }}</p>
+        <p><strong>Modèle:</strong> {{ equipement.modele }}</p>
+        <p><strong>Numéro de série:</strong> {{ equipement.numero_serie }}</p>
+        <p><strong>Date d'acquisition:</strong> {{ equipement.date_acquisition }}</p>
+        <p><strong>Dernière maintenance:</strong> {{ equipement.date_derniere_maintenance|default:"-" }}</p>
+        <p><strong>Prochaine maintenance:</strong> {{ equipement.prochaine_maintenance|default:"-" }}</p>
+        <p><strong>Statut:</strong> 
+            <span class="badge {% if equipement.statut == 'OPERATIONNEL' %}bg-success{% elif equipement.statut == 'MAINTENANCE' %}bg-warning{% else %}bg-danger{% endif %}">
+                {{ equipement.get_statut_display }}
+            </span>
+        </p>
+        <p><strong>Notes:</strong> {{ equipement.notes }}</p>
+    </div>
+    <div class="card-footer">
+        <a href="{% url 'core:equipement_list' %}" class="btn btn-secondary">Retour</a>
+        <a href="{% url 'core:equipement_update' equipement.pk %}" class="btn btn-warning">Modifier</a>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,69 @@
+{% extends 'core/base.html' %}
+{% block title %}Interprétation - {{ rendezvous.patient.user.get_full_name }}{% endblock %}
+{% block content %}
+<h2>Interprétation pour {{ rendezvous.patient.user.get_full_name }}</h2>
+<p><strong>Examen :</strong> {{ rendezvous.examen.nom }} - {{ rendezvous.date }} à {{ rendezvous.heure_debut }}</p>
+
+<form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    
+    <div class="row">
+        <div class="col-md-6">
+            <div class="card mb-3">
+                <div class="card-header bg-primary text-white">Résultats</div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label for="id_constatations" class="form-label">Constatations</label>
+                        <textarea name="constatations" class="form-control" id="id_constatations" rows="5" required></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label for="id_conclusion" class="form-label">Conclusion</label>
+                        <textarea name="conclusion" class="form-control" id="id_conclusion" rows="3" required></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label for="id_recommandations" class="form-label">Recommandations</label>
+                        <textarea name="recommandations" class="form-control" id="id_recommandations" rows="3"></textarea>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-6">
+            <div class="card mb-3">
+                <div class="card-header bg-success text-white">Mesures et scores</div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label for="id_score_birade" class="form-label">Score BIRADS</label>
+                        <input type="text" name="score_birade" class="form-control" id="id_score_birade">
+                    </div>
+                    <div class="mb-3">
+                        <label for="id_score_tirard" class="form-label">Score TIRARD</label>
+                        <input type="text" name="score_tirard" class="form-control" id="id_score_tirard">
+                    </div>
+                    <div class="mb-3">
+                        <label for="id_mesure_principale" class="form-label">Mesure principale (mm)</label>
+                        <input type="number" step="0.01" name="mesure_principale" class="form-control" id="id_mesure_principale">
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card mb-3">
+                <div class="card-header bg-info text-white">Documents</div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label for="id_compte_rendu_pdf" class="form-label">Compte rendu PDF</label>
+                        <input type="file" name="compte_rendu_pdf" class="form-control" id="id_compte_rendu_pdf">
+                    </div>
+                    <div class="mb-3">
+                        <label for="id_images_cles" class="form-label">Images clés</label>
+                        <input type="file" name="images_cles" class="form-control" id="id_images_cles">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <button type="submit" class="btn btn-primary">Enregistrer l'interprétation</button>
+    <a href="{% url 'core:rdv_detail' rendezvous.pk %}" class="btn btn-secondary">Annuler</a>
+</form>
+{% endblock %}

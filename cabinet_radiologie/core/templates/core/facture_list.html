@@ -1,0 +1,35 @@
+{% extends 'core/base.html' %}
+{% block title %}Factures{% endblock %}
+{% block content %}
+<h2>Liste des factures</h2>
+<a href="{% url 'core:facture_create' %}" class="btn btn-primary mb-3">Nouvelle facture</a>
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>N° Facture</th>
+            <th>Patient</th>
+            <th>Date</th>
+            <th>Total</th>
+            <th>Réglée</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for facture in factures %}
+        <tr>
+            <td>{{ facture.numero_facture }}</td>
+            <td>{{ facture.patient.user.get_full_name }}</td>
+            <td>{{ facture.date_emission }}</td>
+            <td>{{ facture.total_ttc }} FCFA</td>
+            <td>{% if facture.reglee %}Oui{% else %}Non{% endif %}</td>
+            <td>
+                <a href="{% url 'core:facture_update' facture.pk %}" class="btn btn-sm btn-warning">Modifier</a>
+                <a href="{% url 'core:facture_delete' facture.pk %}" class="btn btn-sm btn-danger">Supprimer</a>
+            </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6">Aucune facture</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

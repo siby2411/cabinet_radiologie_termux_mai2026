@@ -1,0 +1,410 @@
+{% extends 'core/base.html' %}
+{% load static %}
+{% block title %}Tableau de bord - Radiologie{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="text-white"><i class="fas fa-chart-line"></i> Tableau de bord - Cabinet de Radiologie</h1>
+    <div>
+        <a href="{% url 'core:rapport_financier' %}" class="btn btn-success">
+            <i class="fas fa-file-pdf"></i> Rapport financier
+        </a>
+    </div>
+</div>
+
+<!-- Cartes statistiques -->
+<div class="row">
+    <div class="col-md-3">
+        <div class="card text-white mb-3" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+            <div class="card-header"><i class="fas fa-users"></i> Patients</div>
+            <div class="card-body"><h3>{{ total_patients }}</h3></div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-white mb-3" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
+            <div class="card-header"><i class="fas fa-user-md"></i> Radiologues</div>
+            <div class="card-body"><h3>{{ total_radiologues }}</h3></div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-white mb-3" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
+            <div class="card-header"><i class="fas fa-calendar-check"></i> RDV aujourd'hui</div>
+            <div class="card-body"><h3>{{ total_rdv_ajd }}</h3></div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-white mb-3" style="background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);">
+            <div class="card-header"><i class="fas fa-coins"></i> CA Mois</div>
+            <div class="card-body"><h3>{{ ca_mois|floatformat:0 }} FCFA</h3></div>
+        </div>
+    </div>
+</div>
+
+<!-- Graphiques principaux -->
+<div class="row mt-4">
+    <div class="col-md-8">
+        <div class="card" style="background: #1a1a2e; border: 1px solid #16213e;">
+            <div class="card-header" style="background: #16213e; color: #00d4ff; border-bottom: 2px solid #0f3460;">
+                <i class="fas fa-chart-bar" style="color: #00d4ff;"></i> Évolution des rendez-vous (30 jours)
+            </div>
+            <div class="card-body" style="background: #ffffff; padding: 20px;">
+                <canvas id="rdvChart" style="height:300px; width:100%;"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card" style="background: #1a1a2e; border: 1px solid #16213e;">
+            <div class="card-header" style="background: #16213e; color: #00d4ff; border-bottom: 2px solid #0f3460;">
+                <i class="fas fa-chart-pie" style="color: #00d4ff;"></i> Répartition par examen
+            </div>
+            <div class="card-body" style="background: #ffffff; padding: 20px;">
+                <canvas id="examensChart" style="height:300px; width:100%;"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Deuxième ligne de graphiques -->
+<div class="row mt-4">
+    <div class="col-md-6">
+        <div class="card" style="background: #1a1a2e; border: 1px solid #16213e;">
+            <div class="card-header" style="background: #16213e; color: #00d4ff; border-bottom: 2px solid #0f3460;">
+                <i class="fas fa-chart-line" style="color: #00d4ff;"></i> Chiffre d'affaires mensuel
+            </div>
+            <div class="card-body" style="background: #ffffff; padding: 20px;">
+                <canvas id="caChart" style="height:250px; width:100%;"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card" style="background: #1a1a2e; border: 1px solid #16213e;">
+            <div class="card-header" style="background: #16213e; color: #00d4ff; border-bottom: 2px solid #0f3460;">
+                <i class="fas fa-trophy" style="color: #00d4ff;"></i> Top 5 des actes
+            </div>
+            <div class="card-body" style="background: #ffffff; padding: 20px;">
+                <canvas id="topActesChart" style="height:250px; width:100%;"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Statistiques détaillées -->
+<div class="row mt-4">
+    <div class="col-md-6">
+        <div class="card" style="background: #1a1a2e; border: 1px solid #16213e;">
+            <div class="card-header" style="background: #16213e; color: #00d4ff; border-bottom: 2px solid #0f3460;">
+                <i class="fas fa-exclamation-triangle" style="color: #00d4ff;"></i> Factures impayées ({{ factures_impayees }})
+            </div>
+            <div class="card-body" style="background: #ffffff;">
+                <div class="table-responsive">
+                    <table class="table table-sm table-bordered" style="color: #000000; background-color: #ffffff;">
+                        <thead style="background-color: #f8f9fa; color: #000000;">
+                            <tr>
+                                <th>N° Facture</th>
+                                <th>Patient</th>
+                                <th>Montant</th>
+                                <th>Date</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for facture in dernieres_factures %}
+                            <tr>
+                                <td style="color: #0066cc;">{{ facture.numero_facture }}</td>
+                                <td style="color: #000000;">{{ facture.patient.user.get_full_name }}</td>
+                                <td style="color: #28a745; font-weight: bold;">{{ facture.total_ttc|floatformat:0 }} FCFA</td>
+                                <td style="color: #000000;">{{ facture.date_emission|date:"d/m/Y" }}</td>
+                                <td>
+                                    <a href="{% url 'core:facture_detail' facture.pk %}" class="btn btn-sm btn-primary">
+                                        <i class="fas fa-eye"></i> Voir
+                                    </a>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="5" class="text-center">Aucune facture impayée</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="card" style="background: #1a1a2e; border: 1px solid #16213e;">
+            <div class="card-header" style="background: #16213e; color: #00d4ff; border-bottom: 2px solid #0f3460;">
+                <i class="fas fa-clock" style="color: #00d4ff;"></i> Prochains rendez-vous
+            </div>
+            <div class="card-body" style="background: #ffffff;">
+                <div class="table-responsive">
+                    <table class="table table-sm table-bordered" style="color: #000000; background-color: #ffffff;">
+                        <thead style="background-color: #f8f9fa; color: #000000;">
+                            <tr>
+                                <th>Date</th>
+                                <th>Heure</th>
+                                <th>Patient</th>
+                                <th>Examen</th>
+                                <th>Statut</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for rdv in prochains_rdv %}
+                            <tr>
+                                <td style="color: #000000;">{{ rdv.date|date:"d/m/Y" }}</td>
+                                <td style="color: #0066cc; font-weight: bold;">{{ rdv.heure_debut|time:"H:i" }}</td>
+                                <td style="color: #000000;">{{ rdv.patient.user.get_full_name }}</td>
+                                <td style="color: #000000;">{{ rdv.examen.nom|truncatechars:20 }}</td>
+                                <td>
+                                    <span class="badge" style="background: {% if rdv.statut == 'programme' %}#ffc107; color: #000000{% elif rdv.statut == 'confirme' %}#28a745; color: #ffffff{% elif rdv.statut == 'annule' %}#dc3545; color: #ffffff{% else %}#6c757d; color: #ffffff{% endif %};">
+                                        {{ rdv.get_statut_display }}
+                                    </span>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="5" class="text-center">Aucun rendez-vous à venir</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Statistiques par spécialité -->
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card" style="background: #1a1a2e; border: 1px solid #16213e;">
+            <div class="card-header" style="background: #16213e; color: #00d4ff; border-bottom: 2px solid #0f3460;">
+                <i class="fas fa-stethoscope" style="color: #00d4ff;"></i> Performance par spécialité
+            </div>
+            <div class="card-body" style="background: #ffffff;">
+                <div class="table-responsive">
+                    <table class="table table-bordered" style="color: #000000; background-color: #ffffff;">
+                        <thead style="background-color: #f8f9fa; color: #000000;">
+                            <tr>
+                                <th>Spécialité</th>
+                                <th>Nombre RDV</th>
+                                <th>CA généré</th>
+                                <th>Radiologue principal</th>
+                                <th>Performance</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for stat in stats_specialites %}
+                            <tr>
+                                <td style="color: #0066cc; font-weight: bold;">{{ stat.specialite }}</td>
+                                <td style="color: #000000;">{{ stat.nb_rdv }}</td>
+                                <td style="color: #28a745; font-weight: bold;">{{ stat.ca|floatformat:0 }} FCFA</td>
+                                <td style="color: #000000;">Dr. {{ stat.radiologue }}</td>
+                                <td>
+                                    <div class="progress" style="background: #e9ecef; height: 25px;">
+                                        <div class="progress-bar" style="width: {{ stat.performance }}%; background: linear-gradient(90deg, #00d4ff, #0066cc); color: #000000; font-weight: bold;">
+                                            {{ stat.performance }}%
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="5" class="text-center">Aucune donnée disponible</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    body {
+        background: #0f3460;
+    }
+    .card {
+        border-radius: 15px;
+        box-shadow: 0 4px 15px rgba(0, 212, 255, 0.2);
+    }
+    .card-header {
+        border-radius: 15px 15px 0 0 !important;
+        font-weight: bold;
+    }
+    .table {
+        margin-bottom: 0;
+    }
+    .table th, .table td {
+        border: 1px solid #dee2e6;
+        vertical-align: middle;
+    }
+    .badge {
+        padding: 5px 10px;
+        border-radius: 5px;
+        font-weight: normal;
+    }
+    .progress {
+        border-radius: 10px;
+        overflow: hidden;
+    }
+    .progress-bar {
+        transition: width 0.6s ease;
+        line-height: 25px;
+        font-size: 14px;
+    }
+    canvas {
+        border-radius: 10px;
+    }
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Graphique 1: Évolution des rendez-vous
+    const ctx1 = document.getElementById('rdvChart').getContext('2d');
+    new Chart(ctx1, {
+        type: 'line',
+        data: {
+            labels: {{ rdv_dates|safe }},
+            datasets: [{
+                label: 'Nombre de rendez-vous',
+                data: {{ rdv_counts }},
+                borderColor: '#0066cc',
+                backgroundColor: 'rgba(0, 102, 204, 0.1)',
+                borderWidth: 3,
+                pointBackgroundColor: '#ffc107',
+                pointBorderColor: '#0066cc',
+                pointBorderWidth: 2,
+                pointRadius: 5,
+                pointHoverRadius: 7,
+                tension: 0.3,
+                fill: true
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    labels: { color: '#333' }
+                }
+            },
+            scales: {
+                y: { 
+                    beginAtZero: true,
+                    grid: { color: 'rgba(0,0,0,0.1)' },
+                    ticks: { color: '#333' }
+                },
+                x: { 
+                    grid: { display: false },
+                    ticks: { color: '#333' }
+                }
+            }
+        }
+    });
+
+    // Graphique 2: Répartition des examens
+    const ctx2 = document.getElementById('examensChart').getContext('2d');
+    new Chart(ctx2, {
+        type: 'pie',
+        data: {
+            labels: {{ examens_labels|safe }},
+            datasets: [{
+                data: {{ examens_data }},
+                backgroundColor: [
+                    '#0066cc', '#28a745', '#ffc107', '#dc3545', '#fd7e14', '#6f42c1',
+                    '#20c997', '#17a2b8', '#6610f2', '#e83e8c', '#ff6b6b', '#4ecdc4'
+                ],
+                borderColor: '#fff',
+                borderWidth: 2,
+                hoverOffset: 10
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                    labels: { color: '#333' }
+                }
+            }
+        }
+    });
+
+    // Graphique 3: Chiffre d'affaires mensuel
+    const ctx3 = document.getElementById('caChart').getContext('2d');
+    const gradient = ctx3.createLinearGradient(0, 0, 0, 400);
+    gradient.addColorStop(0, '#0066cc');
+    gradient.addColorStop(1, '#00d4ff');
+    
+    new Chart(ctx3, {
+        type: 'bar',
+        data: {
+            labels: {{ ca_mois_labels|safe }},
+            datasets: [{
+                label: 'Chiffre d\'affaires (FCFA)',
+                data: {{ ca_mois_data }},
+                backgroundColor: gradient,
+                borderColor: '#0066cc',
+                borderWidth: 1,
+                borderRadius: 5,
+                barPercentage: 0.7
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    labels: { color: '#333' }
+                }
+            },
+            scales: {
+                y: { 
+                    beginAtZero: true,
+                    grid: { color: 'rgba(0,0,0,0.1)' },
+                    ticks: { 
+                        color: '#333',
+                        callback: function(value) {
+                            return value.toLocaleString() + ' FCFA';
+                        }
+                    }
+                },
+                x: { 
+                    grid: { display: false },
+                    ticks: { color: '#333' }
+                }
+            }
+        }
+    });
+
+    // Graphique 4: Top 5 des actes
+    const ctx4 = document.getElementById('topActesChart').getContext('2d');
+    new Chart(ctx4, {
+        type: 'doughnut',
+        data: {
+            labels: {{ top_actes_labels|safe }},
+            datasets: [{
+                data: {{ top_actes_data }},
+                backgroundColor: [
+                    '#0066cc', '#28a745', '#ffc107', '#dc3545', '#fd7e14'
+                ],
+                borderColor: '#fff',
+                borderWidth: 2,
+                hoverOffset: 10
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                    labels: { color: '#333' }
+                }
+            },
+            cutout: '60%'
+        }
+    });
+});
+</script>
+{% endblock %}

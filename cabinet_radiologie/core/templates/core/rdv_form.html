@@ -1,0 +1,116 @@
+{% extends 'core/base.html' %}
+{% block title %}Nouveau rendez-vous{% endblock %}
+{% block content %}
+<h2>Nouveau rendez-vous</h2>
+<form method="post">
+    {% csrf_token %}
+    
+    <div class="row">
+        <div class="col-md-6">
+            <div class="card mb-3">
+                <div class="card-header bg-primary text-white">Patient et examen</div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label for="id_patient" class="form-label">Patient</label>
+                        <select name="patient" class="form-control" id="id_patient" required>
+                            <option value="">Sélectionnez un patient</option>
+                            {% for patient in patients %}
+                            <option value="{{ patient.pk }}">{{ patient.user.get_full_name }} ({{ patient.code_patient }})</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="id_examen" class="form-label">Examen</label>
+                        <select name="examen" class="form-control" id="id_examen" required>
+                            <option value="">Sélectionnez un examen</option>
+                            {% for examen in examens %}
+                            <option value="{{ examen.pk }}">{{ examen.nom }} - {{ examen.tarif }} FCFA ({{ examen.duree_estimee }} min)</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-6">
+            <div class="card mb-3">
+                <div class="card-header bg-success text-white">Personnel et équipement</div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label for="id_radiologue" class="form-label">Radiologue</label>
+                        <select name="radiologue" class="form-control" id="id_radiologue">
+                            <option value="">Sélectionnez un radiologue</option>
+                            {% for radio in radiologues %}
+                            <option value="{{ radio.pk }}">Dr. {{ radio.user.last_name }} {{ radio.user.first_name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="id_manipulateur" class="form-label">Manipulateur</label>
+                        <select name="manipulateur" class="form-control" id="id_manipulateur" required>
+                            <option value="">Sélectionnez un manipulateur</option>
+                            {% for man in manipulateurs %}
+                            <option value="{{ man.pk }}">{{ man.user.get_full_name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="id_equipement" class="form-label">Équipement</label>
+                        <select name="equipement" class="form-control" id="id_equipement" required>
+                            <option value="">Sélectionnez un équipement</option>
+                            {% for equip in equipements %}
+                            <option value="{{ equip.pk }}">{{ equip.nom }} ({{ equip.get_type_display }})</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="row">
+        <div class="col-md-6">
+            <div class="card mb-3">
+                <div class="card-header bg-warning">Date et heure</div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label for="id_date" class="form-label">Date</label>
+                        <input type="date" name="date" class="form-control" id="id_date" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="id_heure_debut" class="form-label">Heure de début</label>
+                        <input type="time" name="heure_debut" class="form-control" id="id_heure_debut" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="id_heure_fin" class="form-label">Heure de fin</label>
+                        <input type="time" name="heure_fin" class="form-control" id="id_heure_fin" required>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-6">
+            <div class="card mb-3">
+                <div class="card-header bg-info text-white">Informations complémentaires</div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label for="id_motif" class="form-label">Motif</label>
+                        <input type="text" name="motif" class="form-control" id="id_motif" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="id_notes" class="form-label">Notes</label>
+                        <textarea name="notes" class="form-control" id="id_notes" rows="3"></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label for="id_besoin_specifique" class="form-label">Besoin spécifique</label>
+                        <textarea name="besoin_specifique" class="form-control" id="id_besoin_specifique" rows="2"></textarea>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <button type="submit" class="btn btn-primary">Enregistrer le rendez-vous</button>
+    <a href="{% url 'core:rdv_list' %}" class="btn btn-secondary">Annuler</a>
+</form>
+{% endblock %}

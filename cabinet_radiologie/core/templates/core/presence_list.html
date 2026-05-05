@@ -1,0 +1,34 @@
+{% extends 'core/base.html' %}
+{% block title %}Présences{% endblock %}
+{% block content %}
+<h2>Présences du jour</h2>
+<a href="{% url 'core:presence_create' %}" class="btn btn-primary mb-3">Pointer une présence</a>
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Personnel</th>
+            <th>Rôle</th>
+            <th>Arrivée</th>
+            <th>Départ</th>
+            <th>Présent</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for presence in presences %}
+        <tr>
+            <td>{{ presence.personnel.get_full_name }}</td>
+            <td>{{ presence.personnel.get_role_display }}</td>
+            <td>{{ presence.heure_arrivee }}</td>
+            <td>{{ presence.heure_depart|default:"-" }}</td>
+            <td>{% if presence.present %}Oui{% else %}Non{% endif %}</td>
+            <td>
+                <a href="{% url 'core:presence_update' presence.pk %}" class="btn btn-sm btn-warning">Modifier</a>
+            </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6">Aucune présence enregistrée aujourd'hui</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

@@ -1,0 +1,22 @@
+{% extends 'core/base.html' %}
+{% block title %}Détail radiologue{% endblock %}
+{% block content %}
+<div class="card">
+    <div class="card-header bg-primary text-white">
+        <h3>Dr. {{ radiologue.user.get_full_name }}</h3>
+    </div>
+    <div class="card-body">
+        <p><strong>Matricule:</strong> {{ radiologue.user.matricule }}</p>
+        <p><strong>Spécialité:</strong> {{ radiologue.specialite }}</p>
+        <p><strong>Numéro d'ordre:</strong> {{ radiologue.numero_ordre }}</p>
+        <p><strong>Téléphone:</strong> {{ radiologue.user.phone }}</p>
+        <p><strong>Email:</strong> {{ radiologue.user.email }}</p>
+        <p><strong>Statut:</strong> {% if radiologue.actif %}Actif{% else %}Inactif{% endif %}</p>
+        <p><strong>Date d'embauche:</strong> {{ radiologue.date_embauche }}</p>
+    </div>
+    <div class="card-footer">
+        <a href="{% url 'core:radiologue_list' %}" class="btn btn-secondary">Retour</a>
+        <a href="{% url 'core:radiologue_update' radiologue.pk %}" class="btn btn-warning">Modifier</a>
+    </div>
+</div>
+{% endblock %}
